@@ -237,3 +237,16 @@ class TestPrintBinsizes:
 
         captured = capsys.readouterr()
         assert '60' in captured.out
+
+
+@pytest.mark.parametrize("linebreak", ["\n", "\r\n", "\r"])
+def test_csv_preserves_embedded_line_endings(tmp_path, linebreak):
+    value = "first" + linebreak + "second"
+    source = tmp_path / "data.csv"
+    save_csvs([[[value, 2]]], str(source), ["name", "weight"], output_dir=str(tmp_path))
+    saved = tmp_path / "data_0.csv"
+    assert saved.read_bytes() == ('name,weight\r\n"' + value + '",2\r\n').encode()
+    rows, column, header = load_csv(str(saved), weight_column="weight", has_header=True)
+    assert rows == [[value, 2.0]]
+    assert column == 1
+    assert header == ["name", "weight"]
