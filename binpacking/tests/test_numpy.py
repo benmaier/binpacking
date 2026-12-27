@@ -160,3 +160,23 @@ class TestNumpyLargeDatasets:
         assert len(bins) == 10
         total = sum(sum(b) for b in bins)
         assert total == sum(values)
+
+
+@pytest.mark.parametrize("pack, size", [(to_constant_volume, 20), (to_constant_bin_number, 1)])
+@pytest.mark.parametrize("keys", [
+    [1, "1", "other"],
+    [(1, 2), (3, 4), (5, 6)],
+    [(1,), (2, 3), "other"],
+    [2**60, 2**60 + 1, 0.5],
+])
+@pytest.mark.parametrize("bounds", [{}, {"lower_bound": 2, "upper_bound": 3}])
+def test_dictionary_key_identity(pack, size, keys, bounds):
+    values = dict(zip(keys, [3, 2, 1]))
+    expected = {key: weight for key, weight in values.items() if not bounds or weight >= 2}
+    bins = pack(values, size, **bounds)
+    items = [(key, weight) for bin_ in bins for key, weight in bin_.items()]
+    assert len(items) == len(expected)
+    assert dict(items) == expected
+    assert sum(weight for _, weight in items) == sum(expected.values())
+    for key, _ in items:
+        assert any(key is original for original in expected)
