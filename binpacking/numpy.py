@@ -109,14 +109,14 @@ def to_constant_volume(
     if isdict:
         # get keys and values (weights)
         keys_vals = d.items()
-        keys = np.array([k for k, v in keys_vals])
+        keys = [k for k, v in keys_vals]
         vals = np.array([v for k, v in keys_vals])
 
         # sort weights decreasingly
         ndcs = np.argsort(vals)[::-1]
 
         weights = vals[ndcs]
-        keys = keys[ndcs]
+        keys = [keys[i] for i in ndcs]
 
         bins: list[Any] = [{}]
     else:
@@ -139,7 +139,7 @@ def to_constant_volume(
     weights = weights[valid_ndcs]
 
     if isdict:
-        keys = keys[valid_ndcs]
+        keys = [keys[i] for i in valid_ndcs]
 
     # prepare array containing the current weight of the bins
     weight_sum = [0.]
@@ -280,14 +280,14 @@ def to_constant_bin_number(
     if isdict:
         # get keys and values (weights)
         keys_vals = d.items()
-        keys = np.array([k for k, v in keys_vals])
+        keys = [k for k, v in keys_vals]
         vals = np.array([v for k, v in keys_vals])
 
         # sort weights decreasingly
         ndcs = np.argsort(vals)[::-1]
 
         weights = vals[ndcs]
-        keys = keys[ndcs]
+        keys = [keys[i] for i in ndcs]
 
         bins: list[Any] = [{} for _ in range(N_bin)]
     else:
@@ -310,7 +310,7 @@ def to_constant_bin_number(
     weights = weights[valid_ndcs]
 
     if isdict:
-        keys = keys[valid_ndcs]
+        keys = [keys[i] for i in valid_ndcs]
 
     # prepare array containing the current weight of the bins
     weight_sum = np.zeros(N_bin)

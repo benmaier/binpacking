@@ -22,7 +22,7 @@ def load_csv(
     if weight_col_is_str and not has_header:
         raise Exception("weight key " + weight_column + " useless, since given csv has no header")
 
-    with open(filepath) as csvfile:
+    with open(filepath, newline="") as csvfile:
         reader = csv.reader(csvfile, delimiter=delim, quotechar=quotechar)
 
         data: list[list[Any]] = []
@@ -112,7 +112,7 @@ def save_csvs(
     for ib, b in enumerate(bins):
         output_filename = filename + "_" + formatstr % ib + file_extension
         current_path = os.path.join(output_dir, output_filename)
-        with open(current_path, "w") as csvfile:
+        with open(current_path, "w", newline="") as csvfile:
             writer = csv.writer(csvfile, delimiter=delim, quotechar=quotechar, quoting=csv.QUOTE_MINIMAL)
             if header is not None:
                 writer.writerow(header)
